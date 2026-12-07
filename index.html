@@ -217,6 +217,33 @@
     body{background:#fff;color:#000} .ex,.ex *{background:#fff!important;color:#000!important;border-color:#ccc!important}
     table.open{display:table!important} th,td{border-color:#ccc}
   }
+
+  /* ====== PESTAÑAS ====== */
+  #vtabs{display:flex;gap:8px;padding:14px 16px 6px;}
+  #vtabs .vtab{flex:1;background:var(--card);border:1px solid var(--line);color:var(--dim);
+    padding:11px 6px;border-radius:11px;font-size:10.5px;font-weight:800;letter-spacing:.07em;
+    text-transform:uppercase;cursor:pointer;font-family:inherit;transition:.16s;}
+  #vtabs .vtab.on{background:var(--orange);color:#0b0b10;border-color:var(--orange);}
+  body.modo-pasado #dayNav,body.modo-pasado #days,body.modo-pasado #timerWrap,
+  body.modo-pasado #prWrap,body.modo-pasado .rules{display:none!important;}
+  #vistaPasado{display:none;padding:10px 16px 60px;}
+  body.modo-pasado #vistaPasado{display:block;}
+  .arcnota{background:var(--surface);border-left:3px solid var(--dim);border-radius:0 10px 10px 0;
+    padding:12px 14px;font-size:12px;line-height:1.65;color:var(--dim);margin-bottom:16px;}
+  .arcnota b{color:var(--txt);}
+  .arcday{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 14px 8px;margin-bottom:12px;}
+  .arcday h2{font-size:13px;font-weight:700;letter-spacing:.02em;display:flex;
+    align-items:center;gap:8px;margin-bottom:10px;}
+  .arcday h2 .bar{width:4px;height:15px;border-radius:2px;display:inline-block;}
+  .arcex{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:8px 0;border-top:1px solid var(--line);}
+  .arcex .nm{font-size:13px;font-weight:600;}
+  .arcex .sr{font-size:11px;color:var(--dim);margin-top:2px;}
+  .arcex .arcinfo{font-size:11.5px;color:var(--dim);text-align:right;white-space:nowrap;}
+  .arcex .arcinfo b{color:var(--green);font-size:12.5px;}
+  .arcex .sin{color:#55555f;font-size:11px;}
+  .arctot{text-align:center;font-size:11px;color:var(--dim);margin:18px 0 6px;}
 </style>
 </head>
 <body>
@@ -234,9 +261,14 @@
   </div>
 </header>
 
+<div id="vtabs">
+  <button class="vtab on" data-modo="actual">Rutina actual</button>
+  <button class="vtab" data-modo="pasado">Entrenamientos pasados</button>
+</div>
+
 <div class="rules">
   <div class="rule"><b>Cronómetro:</b> pones 2:00, haces la serie (lo que tarde) y descansas lo que resta. La siguiente serie empieza cuando el cronómetro llega a <b>0</b> (suena un bip).</div>
-  <div class="rule cyan"><b>Excepción:</b> Bulgarian Split Squat y Walking Lunges usan ciclo de <b>3:00</b>.</div>
+  <div class="rule cyan"><b>Excepción:</b> Back squat, Peso muerto rumano y Zancada hacia atrás usan ciclo de <b>3:00</b>.</div>
   <div class="rule green"><b>Progresión:</b> Semana A subes peso (si completas con RIR 0-1) · Semana B subes 1-2 reps. Si haces <b>+12 reps</b>, súbele 30s al reloj (2:00→2:30→3:00).</div>
 </div>
 
@@ -252,6 +284,8 @@
   <div id="coleccion"></div>
 </div>
 <div id="days"></div>
+
+<div id="vistaPasado"></div>
 
 <div id="timerWrap">
   <div id="timerCircle">
@@ -290,7 +324,7 @@
 /* ====== DATOS DEL PLAN ====== */
 /* color del dia activo */
 const ACCENTS = {d1:'#ff8a3d',d2:'#4d9fff',d3:'#b18cff',d4:'#ff7ab8',d5:'#3dd6c8'};
-const DAYS = [
+const PLAN_VIEJO = [
  {id:'d1', name:'Día 1', focus:'Pierna · cuádriceps', color:ACCENTS.d1, exercises:[
    {n:'Back Squat', sr:'4 × 6-8', cyc:120},
    {n:'Hack Squat', sr:'4 × 10', cyc:120},
@@ -332,6 +366,47 @@ const DAYS = [
    {n:'Plank', sr:'3 × 30 seg', cyc:120},
  ]},
 ];
+/* ====== RUTINA NUEVA · 5 días ====== */
+const PLAN_NUEVO = [
+ {id:'n1', name:'Lunes', focus:'Pierna A · cuádriceps', color:ACCENTS.d1, exercises:[
+   {n:'Back squat', sr:'3 × 5-7', cyc:180},
+   {n:'Hack squat', sr:'3 × 8-10', cyc:120},
+   {n:'Curl femoral sentado', sr:'3 × 10-12', cyc:120},
+   {n:'Extensión de pierna', sr:'2 × 12-15', cyc:120},
+   {n:'Pantorrilla de pie', sr:'3 × 10-15', cyc:120},
+ ]},
+ {id:'n2', name:'Martes', focus:'Torso A · empuje y remo', color:ACCENTS.d2, exercises:[
+   {n:'Press plano con mancuernas', sr:'3 × 8-10', cyc:120},
+   {n:'Remo con pecho apoyado', sr:'3 × 8-12', cyc:120},
+   {n:'Aperturas en polea', sr:'2 × 12-15', cyc:120},
+   {n:'Remo bajo agarre neutro', sr:'2 × 10-12', cyc:120},
+   {n:'Extensión de tríceps sobre la cabeza', sr:'2 × 10-15', cyc:120},
+   {n:'Curl inclinado', sr:'2 × 10-12', cyc:120},
+ ]},
+ {id:'n3', name:'Jueves', focus:'Pierna B · glúteo y femoral', color:ACCENTS.d4, exercises:[
+   {n:'Peso muerto rumano', sr:'3 × 6-8', cyc:180},
+   {n:'Hip thrust', sr:'3 × 8-10', cyc:120},
+   {n:'Curl femoral', sr:'3 × 10-15', cyc:120},
+   {n:'Zancada hacia atrás', sr:'2 × 10 por pierna', cyc:180},
+   {n:'Pantorrilla sentado', sr:'3 × 12-20', cyc:120},
+ ]},
+ {id:'n4', name:'Viernes', focus:'Torso B · jalón y press', color:ACCENTS.d3, exercises:[
+   {n:'Lat pulldown', sr:'3 × 8-10', cyc:120},
+   {n:'Shoulder press en máquina', sr:'3 × 8-10', cyc:120},
+   {n:'Chest press', sr:'3 × 8-12', cyc:120},
+   {n:'Remo a una mano en polea', sr:'3 × 10-12 por lado', cyc:120},
+   {n:'Reverse pec deck', sr:'2 × 12-15', cyc:120},
+ ]},
+ {id:'n5', name:'Sábado', focus:'Hombros y brazos · abdomen', color:ACCENTS.d5, exercises:[
+   {n:'Aperturas inclinadas en polea', sr:'2 × 12-15', cyc:120},
+   {n:'Elevaciones laterales en polea', sr:'3 × 12-20', cyc:120},
+   {n:'Curl predicador', sr:'3 × 8-12', cyc:120},
+   {n:'Rope pushdown', sr:'3 × 10-15', cyc:120},
+   {n:'Elevaciones de rodillas colgado', sr:'3 × 10-15', cyc:120},
+   {n:'Plancha', sr:'2 × 30-45 s', cyc:120},
+ ]},
+];
+const DAYS = PLAN_NUEVO;          // rutina activa
 const WEEKS = ['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
 /* Ultima marca reportada por Andres por WhatsApp (va avanzando semanas) */
 const HIST = {
@@ -363,6 +438,11 @@ const HIST = {
  'Skull Crushers (mancuerna)':'25 lb',
  'Hanging Leg Raises':null,
  'Plank':null,
+ /* referencias reportadas para la rutina nueva */
+ 'Back squat':'140 kg',
+ 'Chest press':'105 kg',
+ 'Lat pulldown':'250 lb',
+ 'Shoulder press en máquina':'120 lb',
 };
 function baseInfo(n){ return HIST[n]||null; }
 const LS = 'planAndresV1';
@@ -374,7 +454,7 @@ try { logs = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e) {}
 /* ====== SINCRONIZACION EN NUBE (Firebase Realtime) ====== */
 const RTDB='https://plan-gym-8aff7-default-rtdb.firebaseio.com';
 const CLOUD='andres';
-const BUILD='p10';   // SUBIR EN CADA DEPLOY -> auto-actualiza la pagina
+const BUILD='p11';   // SUBIR EN CADA DEPLOY -> auto-actualiza la pagina
 let _syncT=null;
 async function cloudLoad(){
   try{
@@ -461,10 +541,12 @@ function resumenSeries(arr){
   const u = uniDe(keyActual, nombreActual);       // la unidad elegida para este ejercicio
   return con.length+(con.length===1?' serie':' series')+' <span>·</span> '+Math.round(vol).toLocaleString('en-US')+' '+u+' de volumen';
 }
-function nombreDeKey(key){                    // 'd3_1' -> nombre del ejercicio
+function nombreDeKey(key){                    // 'n3_1' (nueva) o 'd3_1' (pasada)
   const p=String(key).split('_');
-  const di=parseInt(String(p[0]).replace('d',''),10)-1, ei=parseInt(p[1],10);
-  return (DAYS[di]&&DAYS[di].exercises[ei]) ? DAYS[di].exercises[ei].n : '';
+  const pre=String(p[0]).replace(/[0-9]/g,'');
+  const di=parseInt(String(p[0]).replace(/\D/g,''),10)-1, ei=parseInt(p[1],10);
+  const plan=(pre==='n')?PLAN_NUEVO:PLAN_VIEJO;
+  return (plan[di]&&plan[di].exercises[ei]) ? plan[di].exercises[ei].n : '';
 }
 function pintarSeries(box,key){
   if(_semActiva[key]===undefined) _semActiva[key]=0;
@@ -587,8 +669,7 @@ function renderPRs(){
   const keys=Object.keys(PRS);
   if(!keys.length){ list.innerHTML='<div style="color:var(--dim);font-size:12px;padding:6px 0">Aún no hay registros — cuando anoten pesos aparecerán aquí.</div>'; return; }
   const rows=keys.map(k=>{
-    const parts=k.split('_'); const di=parseInt(parts[0].replace('d',''),10)-1; const ei=parseInt(parts[1],10);
-    const nm=(DAYS[di]&&DAYS[di].exercises[ei])?DAYS[di].exercises[ei].n:k;
+    const nm=nombreDeKey(k)||k;
     return {nm:nm, v:PRS[k].raw+(prLabel(PRS[k].raw)?'':' kg'), wk:PRS[k].wk, n:PRS[k].n};
   }).sort((a,b)=>b.n-a.n);
   list.innerHTML=rows.map(r=>'<div class="prrow"><span class="pname">'+r.nm+'</span><span><span class="pval">'+r.v+'</span><span class="pwk">'+r.wk+'</span></span></div>').join('');
@@ -937,6 +1018,47 @@ vigilarVersion();
 setInterval(refrescarDatos,60000);
 document.addEventListener('visibilitychange',function(){
   if(!document.hidden){ refrescarDatos(); vigilarVersion(); }
+});
+
+/* ====== ENTRENAMIENTOS PASADOS ====== */
+function renderPasado(){
+  const box=document.getElementById('vistaPasado');
+  if(!box) return;
+  let series=0, ejercicios=0, html='';
+  html+='<div class="arcnota"><b>Rutina anterior.</b> Aquí quedan guardados los ejercicios y todos los pesos que Andrés registró. Ya no se edita — es el histórico para comparar avances.</div>';
+  PLAN_VIEJO.forEach((d,di)=>{
+    html+='<div class="arcday"><h2><span class="bar" style="background:'+d.color+'"></span>'+d.name+' · '+d.focus+'</h2>';
+    d.exercises.forEach((ex,ei)=>{
+      const k=d.id+'_'+ei, w=logs[k]||{};
+      let mejor=0, mejorRaw='', n=0, ultima='';
+      Object.keys(w).forEach(wk=>{
+        normaliza(w[wk]).forEach(function(serie){
+          if(!serie[0]||!serie[1]) return;
+          n++; series++;
+          const v=prNumeric(serie[0]);
+          if(!isNaN(v)&&v>mejor){ mejor=v; mejorRaw=serie[0]; }
+          ultima=wk;
+        });
+      });
+      if(n) ejercicios++;
+      html+='<div class="arcex"><div><div class="nm">'+ex.n+'</div><div class="sr">'+ex.sr+'</div></div>'
+          +'<div class="arcinfo">'+(n?'<b>'+mejorRaw+'</b><br>'+n+(n===1?' serie':' series')+' · '+ultima
+          :'<span class="sin">sin registros</span>')+'</div></div>';
+    });
+    html+='</div>';
+  });
+  html+='<div class="arctot">'+series+' series registradas en '+ejercicios+' ejercicios</div>';
+  box.innerHTML=html;
+}
+
+document.querySelectorAll('#vtabs .vtab').forEach(function(t){
+  t.addEventListener('click',function(){
+    const pasado = t.dataset.modo==='pasado';
+    document.querySelectorAll('#vtabs .vtab').forEach(function(o){ o.classList.toggle('on',o===t); });
+    document.body.classList.toggle('modo-pasado', pasado);
+    if(pasado) renderPasado();
+    window.scrollTo(0,0);
+  });
 });
 </script>
 </body>
