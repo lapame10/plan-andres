@@ -254,7 +254,7 @@
   <h1>Programa de Hipertrofia</h1>
   <div class="subtitle"><span class="sep"></span>Construcción muscular<span class="sep"></span></div>
   <div class="meta">
-    <span class="tag">5 días / semana</span>
+    <span class="tag">4 días / semana</span>
     <span class="tag">Ciclo <b>2:00</b></span>
     <span class="tag">Excepción <b>3:00</b></span>
     <span class="tag">+12 reps → <b>+30s</b></span>
@@ -366,7 +366,7 @@ const PLAN_VIEJO = [
    {n:'Plank', sr:'3 × 30 seg', cyc:120},
  ]},
 ];
-/* ====== RUTINA NUEVA · 5 días ====== */
+/* ====== RUTINA NUEVA · 4 días ====== */
 const PLAN_NUEVO = [
  {id:'n1', name:'Lunes', focus:'Pierna A · cuádriceps', color:ACCENTS.d1, exercises:[
    {n:'Back squat', sr:'3 × 5-7', cyc:180},
@@ -374,13 +374,15 @@ const PLAN_NUEVO = [
    {n:'Curl femoral sentado', sr:'3 × 10-12', cyc:120},
    {n:'Extensión de pierna', sr:'2 × 12-15', cyc:120},
    {n:'Pantorrilla de pie', sr:'3 × 10-15', cyc:120},
+   {n:'Plancha', sr:'2 × 30-45 s', cyc:120},
  ]},
- {id:'n2', name:'Martes', focus:'Torso A · empuje y remo', color:ACCENTS.d2, exercises:[
+ {id:'n2', name:'Martes', focus:'Torso A · empuje y jalón', color:ACCENTS.d2, exercises:[
    {n:'Press plano con mancuernas', sr:'3 × 8-10', cyc:120},
    {n:'Remo con pecho apoyado', sr:'3 × 8-12', cyc:120},
+   {n:'Lat pulldown', sr:'3 × 8-10', cyc:120},
    {n:'Aperturas en polea', sr:'2 × 12-15', cyc:120},
-   {n:'Remo bajo agarre neutro', sr:'2 × 10-12', cyc:120},
-   {n:'Extensión de tríceps sobre la cabeza', sr:'2 × 10-15', cyc:120},
+   {n:'Elevaciones laterales en polea', sr:'2 × 12-20', cyc:120},
+   {n:'Tríceps sobre la cabeza con cuerda', sr:'2 × 10-15', cyc:120},
    {n:'Curl inclinado', sr:'2 × 10-12', cyc:120},
  ]},
  {id:'n3', name:'Jueves', focus:'Pierna B · glúteo y femoral', color:ACCENTS.d4, exercises:[
@@ -390,23 +392,18 @@ const PLAN_NUEVO = [
    {n:'Zancada hacia atrás', sr:'2 × 10 por pierna', cyc:180},
    {n:'Pantorrilla sentado', sr:'3 × 12-20', cyc:120},
  ]},
- {id:'n4', name:'Viernes', focus:'Torso B · jalón y press', color:ACCENTS.d3, exercises:[
-   {n:'Lat pulldown', sr:'3 × 8-10', cyc:120},
-   {n:'Shoulder press en máquina', sr:'3 × 8-10', cyc:120},
+ {id:'n4', name:'Viernes', focus:'Torso B · press y brazos', color:ACCENTS.d3, exercises:[
    {n:'Chest press', sr:'3 × 8-12', cyc:120},
    {n:'Remo a una mano en polea', sr:'3 × 10-12 por lado', cyc:120},
-   {n:'Reverse pec deck', sr:'2 × 12-15', cyc:120},
- ]},
- {id:'n5', name:'Sábado', focus:'Hombros y brazos · abdomen', color:ACCENTS.d5, exercises:[
+   {n:'Shoulder press en máquina', sr:'2 × 8-10', cyc:120},
    {n:'Aperturas inclinadas en polea', sr:'2 × 12-15', cyc:120},
-   {n:'Elevaciones laterales en polea', sr:'3 × 12-20', cyc:120},
-   {n:'Curl predicador', sr:'3 × 8-12', cyc:120},
-   {n:'Rope pushdown', sr:'3 × 10-15', cyc:120},
-   {n:'Elevaciones de rodillas colgado', sr:'3 × 10-15', cyc:120},
-   {n:'Plancha', sr:'2 × 30-45 s', cyc:120},
+   {n:'Reverse pec deck', sr:'2 × 12-15', cyc:120},
+   {n:'Rope pushdown', sr:'2 × 10-15', cyc:120},
+   {n:'Curl predicador', sr:'2 × 8-12', cyc:120},
+   {n:'Elevaciones de rodillas colgado', sr:'2 × 10-15', cyc:120},
  ]},
 ];
-const DAYS = PLAN_NUEVO;          // rutina activa
+const DAYS = PLAN_NUEVO;          // rutina activa          // rutina activa
 const WEEKS = ['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
 /* Ultima marca reportada por Andres por WhatsApp (va avanzando semanas) */
 const HIST = {
@@ -454,7 +451,7 @@ try { logs = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e) {}
 /* ====== SINCRONIZACION EN NUBE (Firebase Realtime) ====== */
 const RTDB='https://plan-gym-8aff7-default-rtdb.firebaseio.com';
 const CLOUD='andres';
-const BUILD='p11';   // SUBIR EN CADA DEPLOY -> auto-actualiza la pagina
+const BUILD='p12';   // SUBIR EN CADA DEPLOY -> auto-actualiza la pagina
 let _syncT=null;
 async function cloudLoad(){
   try{
